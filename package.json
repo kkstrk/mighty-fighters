@@ -34,7 +34,7 @@
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "6.1.2",
-		"jsdom": "^27.4.0",
+		"jsdom": "^31.0.1",
 		"knip": "6.43.0",
 		"stylelint": "17.16.0",
 		"stylelint-config-css-modules": "4.6.0",
