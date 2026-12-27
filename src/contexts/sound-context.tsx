@@ -5,7 +5,22 @@ import { SoundContext } from "./use-sound";
 
 const SOUND_STORAGE_KEY = "mightyfighters-muted";
 
-const getSoundFromStorage = () => localStorage.getItem(SOUND_STORAGE_KEY) === "true";
+// Browsers that block site data throw on any access to storage. The sound then works until the page is closed.
+const getSoundFromStorage = () => {
+	try {
+		return localStorage.getItem(SOUND_STORAGE_KEY) === "true";
+	} catch {
+		return false;
+	}
+};
+
+const saveSoundToStorage = (muted: boolean) => {
+	try {
+		localStorage.setItem(SOUND_STORAGE_KEY, String(muted));
+	} catch {
+		// Nothing to save to.
+	}
+};
 
 const SoundProvider = ({ children }: { children: React.ReactNode }) => {
 	const audio = useMemo(() => {
@@ -17,7 +32,7 @@ const SoundProvider = ({ children }: { children: React.ReactNode }) => {
 	const [hasStartedMusic, setHasStartedMusic] = useState(false);
 
 	const setMuted = useCallback((muted: boolean) => {
-		localStorage.setItem(SOUND_STORAGE_KEY, String(muted));
+		saveSoundToStorage(muted);
 		setIsMuted(muted);
 	}, []);
 
