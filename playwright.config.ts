@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 4173;
+// Not the default one, so that tests of two projects can run at the same time.
+const port = 4320;
 const ci = process.env.CI !== undefined;
 
 export default defineConfig({

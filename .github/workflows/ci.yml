@@ -1,78 +1,84 @@
 name: CI
 
 on:
-    push:
-        branches: [main]
-    pull_request:
-    workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
-    contents: read
+  contents: read
 
 concurrency:
-    group: ci-${{ github.ref }}
-    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-    verify:
-        runs-on: ubuntu-latest
-        timeout-minutes: 10
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-            # actionlint does not know the $/ self-repository syntax yet.
-            - uses: ./.github/actions/setup # zizmor: ignore[self-repository]
-            - run: pnpm lint
-            - run: pnpm typecheck
-            - run: pnpm test
-            # Only what ships; a dev tool's advisory must not block CI.
-            - run: pnpm audit --prod --audit-level high
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # actionlint does not know the $/ self-repository syntax yet.
+      - uses: ./.github/actions/setup # zizmor: ignore[self-repository]
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      # Only what ships; a dev tool's advisory must not block CI.
+      - run: pnpm audit --prod --audit-level high
 
-    e2e:
-        runs-on: ubuntu-latest
-        timeout-minutes: 10
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-            # actionlint does not know the $/ self-repository syntax yet.
-            - uses: ./.github/actions/setup # zizmor: ignore[self-repository]
-            - uses: ./.github/actions/playwright # zizmor: ignore[self-repository]
-            - run: pnpm test:e2e
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # actionlint does not know the $/ self-repository syntax yet.
+      - uses: ./.github/actions/setup # zizmor: ignore[self-repository]
+      - uses: ./.github/actions/playwright # zizmor: ignore[self-repository]
+      - run: pnpm test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14
 
-    # Hooks can be skipped, so the whole history is scanned here too.
-    secrets:
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  fetch-depth: 0
-                  persist-credentials: false
-            - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-              env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # Hooks can be skipped, so the whole history is scanned here too.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    workflows:
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-            - uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
-            - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
-              with:
-                  # Findings go to the log; code scanning needs security-events: write.
-                  advanced-security: false
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # Findings go to the log; code scanning needs security-events: write.
+          advanced-security: false
 
-    # The one check branch protection requires, so adding or renaming a job never changes the rules.
-    ci-ok:
-        if: always()
-        needs: [verify, e2e, secrets, workflows]
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        steps:
-            - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-              run: exit 1
+  # The one check branch protection requires, so adding or renaming a job never changes the rules.
+  ci-ok:
+    if: always()
+    needs: [verify, e2e, secrets, workflows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

@@ -87,12 +87,12 @@ test.describe("choosing fighters", () => {
 	});
 
 	test("mute button toggles sound during play", async ({ page }) => {
-		await page.getByTitle("Mute", { exact: true }).click();
+		await page.getByRole("button", { name: "Mute", exact: true }).click();
 
-		await expect(page.getByTitle("Unmute", { exact: true })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Unmute", exact: true })).toBeVisible();
 
-		await page.getByTitle("Unmute", { exact: true }).click();
+		await page.getByRole("button", { name: "Unmute", exact: true }).click();
 
-		await expect(page.getByTitle("Mute", { exact: true })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Mute", exact: true })).toBeVisible();
 	});
 });
