@@ -61,7 +61,7 @@ test.describe("start screen", () => {
 		await page.keyboard.press("Enter");
 
 		await expect(fighterButton(page, "jester")).toBeVisible();
-		await expect(page.getByTitle("Unmute", { exact: true })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Unmute", exact: true })).toBeVisible();
 	});
 
 	test("muted choice persists across reload", async ({ page }) => {
@@ -73,10 +73,10 @@ test.describe("start screen", () => {
 		await page.reload();
 		await page.getByRole("button", { name: "start", exact: true }).click();
 
-		await expect(page.getByTitle("Unmute", { exact: true })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Unmute", exact: true })).toBeVisible();
 
-		await page.getByTitle("Unmute", { exact: true }).click();
+		await page.getByRole("button", { name: "Unmute", exact: true }).click();
 
-		await expect(page.getByTitle("Mute", { exact: true })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Mute", exact: true })).toBeVisible();
 	});
 });

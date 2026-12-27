@@ -2,7 +2,7 @@ import { globSync } from "node:fs";
 
 // Tokens live in global CSS; a module may use only custom properties defined there.
 const globalCss = globSync("**/*.css", {
-	exclude: (path) => /(^|\/)(node_modules|dist|build|coverage)$/u.test(path) || path.endsWith(".module.css"),
+	exclude: (path) => /(^|\/)(node_modules|dist|build|coverage|playwright-report)$/u.test(path) || path.endsWith(".module.css"),
 });
 
 /** @type {import("stylelint").Config} */
@@ -20,7 +20,7 @@ const config = {
 		"stylelint-plugin-defensive-css",
 		"./stylelint-rules.js",
 	],
-	ignoreFiles: ["**/dist/**", "**/build/**", "**/coverage/**"],
+	ignoreFiles: ["**/dist/**", "**/build/**", "**/coverage/**", "**/playwright-report/**"],
 	rules: {
 		"selector-max-id": 0,
 		"color-named": "never",
@@ -49,16 +49,31 @@ const config = {
 				ignoreProperties: {
 					"/^overscroll-behavior/": ["/^.+$/"],
 					"user-select": ["/^.+$/"],
+					"transition-behavior": ["/^.+$/"],
 					"line-clamp": ["/^.+$/"],
 				},
 			},
 		],
-		"logical-css/require-logical-properties": true,
+		// Safari before 26 ignores overflow-inline and overflow-block, so the element would not scroll there.
+		"logical-css/require-logical-properties": [true, { ignore: ["overflow-x", "overflow-y"] }],
+		// Safari on iPhone knows only the name with the prefix, and --fix would remove it.
+		"property-no-vendor-prefix": [true, { ignoreProperties: ["-webkit-text-size-adjust"] }],
 		"logical-css/require-logical-keywords": true,
 		"logical-css/require-logical-units": true,
 		"plugin/no-low-performance-animation-properties": [
 			true,
-			{ ignoreProperties: ["color", "background-color", "border-color", "box-shadow", "outline-color"] },
+			{
+				ignoreProperties: [
+					"color",
+					"background-color",
+					"border-color",
+					"box-shadow",
+					"outline-color",
+					// Discrete: they switch once, so an element can animate out before it disappears.
+					"display",
+					"overlay",
+				],
+			},
 		],
 		"defensive-css/no-accidental-hover": true,
 		"defensive-css/no-unsafe-will-change": true,
