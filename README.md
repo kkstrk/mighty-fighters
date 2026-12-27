@@ -1,7 +1,15 @@
 # Mighty Fighters
 
-The project is unofficial fan content and is not approved or endorsed in any way by Critical Role.
+A character select screen in the style of old arcade fighting games, with the Mighty Nein from Critical Role. For fans of the show.
 
-## Backlog
+https://mightyfighters.pages.dev
 
-View the project's backlog at [Github Projects](https://github.com/users/kkstrk/projects/7/views/1).
+## More
+
+- [How it works](docs/product.md)
+- [How it is built](docs/architecture.md)
+- [Setting up and publishing](docs/deployment.md)
+
+---
+
+Unofficial fan content, not approved or endorsed in any way by Critical Role. The code is under the [MIT licence](LICENSE). Authors of the art and music are listed in the app, under "About".
