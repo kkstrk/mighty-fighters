@@ -1,7 +1,7 @@
 # How Mighty Fighters is built
 
 One page in React, without a server. Cloudflare Pages serves it as plain files, and the choice whether the sound is off stays in the browser.
-The music is one file in a Cloudflare R2 bucket, outside the repository. Visits are counted by Umami.
+The music is one file in a Cloudflare R2 bucket, outside the repository.
 
 ## Decisions
 
